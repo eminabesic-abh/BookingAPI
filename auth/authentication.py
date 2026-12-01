@@ -10,25 +10,36 @@ PUT, PATCH and DELETE.
 """
 
 from utils.request_utils import RequestUtils
-from config.config import BASE_URL
+from config.config import BASE_URL, AUTH_USERNAME, AUTH_PASSWORD
 
 
 class Authenticator:
 
     # Initialize RequestUtils to handle HTTP requests
+    # Initialize RequestUtils to handle HTTP requests
     def __init__(self):
+        """
+        Initialize the RequestUtils instance used for HTTP communication.
+        """
         self.request_utils = RequestUtils()
 
     # Send login credentials and retrieve the authentication token
-    def get_token(self, username="admin", password="password123"):
+    # Send login credentials and retrieve the authentication token
+    def get_token(self):
+        """
+        Authenticate with the Restful Booker API and retrieve an authentication token.
 
+        Returns:
+            str or None: Authentication token if login is successful,
+            otherwise None.
+        """
         # Authentication endpoint
         url = f"{BASE_URL}/auth"
 
         # Prepare authentication request body
         auth_data = {
-            "username": username,
-            "password": password
+            "username": AUTH_USERNAME,
+            "password": AUTH_PASSWORD
         }
 
         # Send POST request and return the JSON response

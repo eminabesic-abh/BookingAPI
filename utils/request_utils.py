@@ -20,6 +20,19 @@ class RequestUtils:
     # Handle all HTTP requests through one common method
     def _request_handler(self, method: str, url: str,
                          return_json=True, **kwargs):
+        """
+        Send an HTTP request and handle the response.
+
+        Args:
+            method (str): HTTP method (GET, POST, PUT, PATCH or DELETE).
+            url (str): Endpoint URL.
+            return_json (bool): If True, return the response as JSON when possible.
+            **kwargs: Additional arguments passed to the requests library.
+
+        Returns:
+            dict, str, None or Response: Response data as JSON or text,
+            None if the response body is empty, or the complete Response object.
+        """
 
         print("\n========== REQUEST ==========")
         print(f"Method: {method}")
@@ -83,20 +96,75 @@ class RequestUtils:
 
     # GET request
     def get(self, url: str, **kwargs):
+        """
+        Send a GET request to retrieve data from an API endpoint.
+
+        Args:
+            url (str): Endpoint URL.
+            **kwargs: Additional request parameters.
+
+        Returns:
+            dict, str, None or Response: API response, depending on return_json.
+        """
+
         return self._request_handler("GET", url, **kwargs)
 
     # POST request
     def post(self, url: str, **kwargs):
+        """
+        Send a POST request to create a resource or submit data.
+
+        Args:
+            url (str): Endpoint URL.
+            **kwargs: Additional request parameters, such as headers and JSON body.
+
+        Returns:
+            dict, str, None or Response: API response, depending on return_json.
+        """
+
         return self._request_handler("POST", url, **kwargs)
 
     # PUT request
     def put(self, url: str, **kwargs):
+        """
+        Send a PUT request to completely update an existing resource.
+
+        Args:
+            url (str): Endpoint URL.
+            **kwargs: Additional request parameters, such as headers and JSON body.
+
+        Returns:
+            dict, str, None or Response: API response, depending on return_json.
+        """
+
         return self._request_handler("PUT", url, **kwargs)
 
     # PATCH request
     def patch(self, url: str, **kwargs):
+        """
+        Send a PATCH request to partially update an existing resource.
+
+        Args:
+            url (str): Endpoint URL.
+            **kwargs: Additional request parameters, such as headers and JSON body.
+
+        Returns:
+            dict, str, None or Response: API response, depending on return_json.
+        """
+
         return self._request_handler("PATCH", url, **kwargs)
 
     # DELETE request
     def delete(self, url: str, **kwargs):
+        """
+        Send a DELETE request to remove an existing resource.
+
+        Args:
+            url (str): Endpoint URL.
+            **kwargs: Additional request parameters, such as headers.
+
+        Returns:
+            dict, str, None or Response: API response, depending on return_json.
+        """
+
         return self._request_handler("DELETE", url, **kwargs)

@@ -15,6 +15,15 @@ class Base:
 
     # Initialize shared objects before each test
     def setup_method(self):
+        """
+        Initialize shared objects before each test.
+
+        Creates instances of Authenticator, APIUtils and Faker,
+        then retrieves an authentication token for API requests.
+
+        Returns:
+            None
+        """
 
         self.authenticator = Authenticator()
         self.api = APIUtils()
@@ -24,6 +33,16 @@ class Base:
 
     # Generate random booking dates
     def generate_bookingdates(self):
+        """
+        Generate random check-in and check-out dates for a booking.
+
+        Check-in is generated between 1 and 30 days from today,
+        while check-out is generated between 31 and 60 days from today.
+
+        Returns:
+            dict: Dictionary containing check-in and check-out dates
+            in ISO format (YYYY-MM-DD).
+        """
 
         checkin = self.fake.date_between(
             start_date="+1d",
@@ -42,6 +61,16 @@ class Base:
 
     # Generate complete booking data
     def generate_booking_data(self):
+        """
+        Generate complete booking data with random values using Faker.
+
+        Generates a first name, last name, total price, deposit status,
+        booking dates and additional needs.
+
+        Returns:
+            dict: Dictionary containing all required and optional
+            booking information.
+        """
 
         return {
             "firstname": self.fake.first_name(),

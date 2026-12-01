@@ -1,5 +1,3 @@
-from calendar import day_name
-
 from base.base import Base
 
 """
@@ -12,19 +10,42 @@ These tests verify that the main API functionalities are available.
 class TestBookingSmoke(Base):
 
     def test_api_health_check(self):
+        """
+        Verify that the Restful Booker API is available.
+
+        Sends a GET request to the health check endpoint
+        and verifies that the API returns HTTP 201.
+        """
         # Send GET request to the health check endpoint
+
         response = self.api.ping()
 
         # Verify that the API is available
         assert response.status_code == 201
 
     def test_authentication(self):
+        """
+        Verify that authentication with the Restful Booker API is successful.
+
+        Requests an authentication token and checks that
+        a valid, non-empty string is returned.
+        """
+
         token = self.authenticator.get_token()
 
         assert isinstance(token, str) and token, \
             "Authentication token was not generated successfully."
 
     def test_create_booking(self):
+        """
+        Verify that a new booking can be created successfully.
+
+        Generates random booking data, sends a POST request
+        to create a booking and verifies that the response
+        contains a booking ID and booking details matching
+        the submitted data.
+        """
+
         # Generate booking test data
         booking_data = self.generate_booking_data()
 
