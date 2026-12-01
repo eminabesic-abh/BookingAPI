@@ -5,10 +5,7 @@ Positive API tests for the Restful Booker API.
 These tests verify that the API handles valid requests
 and returns the expected booking data.
 """
-from reprlib import recursive_repr
-from xml.dom import registerDOMImplementation
 
-from sqlalchemy.sql.coercions import RoleImpl
 
 from base.base import Base
 
