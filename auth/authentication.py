@@ -10,12 +10,10 @@ PUT, PATCH and DELETE.
 """
 
 from utils.request_utils import RequestUtils
+from config.config import BASE_URL
 
 
 class Authenticator:
-
-    # Base URL of the Restful Booker API
-    BASE_URL = "https://restful-booker.herokuapp.com"
 
     # Initialize RequestUtils to handle HTTP requests
     def __init__(self):
@@ -25,7 +23,7 @@ class Authenticator:
     def get_token(self, username="admin", password="password123"):
 
         # Authentication endpoint
-        url = f"{self.BASE_URL}/auth"
+        url = f"{BASE_URL}/auth"
 
         # Prepare authentication request body
         auth_data = {

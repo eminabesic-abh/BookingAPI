@@ -12,12 +12,10 @@ then delegates the HTTP request to RequestUtils.
 """
 
 from utils.request_utils import RequestUtils
+from config.config import BASE_URL
 
 
 class APIUtils:
-
-    # Base URL of the Restful Booker API
-    BASE_URL = "https://restful-booker.herokuapp.com"
 
     # Initialize RequestUtils
     def __init__(self):
@@ -40,7 +38,7 @@ class APIUtils:
     # Get all booking IDs
     def get_booking_ids(self, return_json=False, **kwargs):
 
-        url = f"{self.BASE_URL}/booking"
+        url = f"{BASE_URL}/booking"
 
         return self.request_utils.get(
             url,
@@ -52,7 +50,7 @@ class APIUtils:
     # Check if the API is available
     def ping(self, return_json=False, **kwargs):
 
-        url = f"{self.BASE_URL}/ping"
+        url = f"{BASE_URL}/ping"
 
         return self.request_utils.get(
             url,
@@ -62,7 +60,7 @@ class APIUtils:
     # Get a specific booking by ID
     def get_booking(self, booking_id, return_json=False, **kwargs):
 
-        url = f"{self.BASE_URL}/booking/{booking_id}"
+        url = f"{BASE_URL}/booking/{booking_id}"
 
         return self.request_utils.get(
             url,
@@ -76,7 +74,7 @@ class APIUtils:
                        depositpaid, bookingdates,
                        return_json=False, **kwargs):
 
-        url = f"{self.BASE_URL}/booking"
+        url = f"{BASE_URL}/booking"
 
         # Prepare booking request body
         booking_data = {
@@ -102,7 +100,7 @@ class APIUtils:
                        totalprice, depositpaid, bookingdates,
                        return_json=False, **kwargs):
 
-        url = f"{self.BASE_URL}/booking/{booking_id}"
+        url = f"{BASE_URL}/booking/{booking_id}"
 
         # Prepare updated booking request body
         booking_data = {
@@ -127,7 +125,7 @@ class APIUtils:
     def partial_update_booking(self, booking_id, token,
                                return_json=False, **kwargs):
 
-        url = f"{self.BASE_URL}/booking/{booking_id}"
+        url = f"{BASE_URL}/booking/{booking_id}"
 
         return self.request_utils.patch(
             url,
@@ -139,7 +137,7 @@ class APIUtils:
     # Delete an existing booking
     def delete_booking(self, booking_id, token, return_json=False):
 
-        url = f"{self.BASE_URL}/booking/{booking_id}"
+        url = f"{BASE_URL}/booking/{booking_id}"
 
         return self.request_utils.delete(
             url,
