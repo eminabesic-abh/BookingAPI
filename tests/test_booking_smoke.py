@@ -1,13 +1,18 @@
-from base.base import Base
-
 """
 Smoke tests for the Restful Booker API.
 
 These tests verify that the main API functionalities are available.
 """
 
+from base.base import Base
+
 
 class TestBookingSmoke(Base):
+    """
+     Verify the availability of the main Restful Booker API functionalities.
+
+     Inherits common setup and helper methods from Base.
+     """
 
     def test_api_health_check(self):
         """
@@ -17,7 +22,6 @@ class TestBookingSmoke(Base):
         and verifies that the API returns HTTP 201.
         """
         # Send GET request to the health check endpoint
-
         response = self.api.ping()
 
         # Verify that the API is available
@@ -50,14 +54,14 @@ class TestBookingSmoke(Base):
         booking_data = self.generate_booking_data()
 
         # Create a new booking
+        # note: I used this way and different way of sending data in positive tests
         response = self.api.create_booking(
             firstname=booking_data["firstname"],
             lastname=booking_data["lastname"],
             totalprice=booking_data["totalprice"],
             depositpaid=booking_data["depositpaid"],
             bookingdates=booking_data["bookingdates"],
-            additionalneeds=booking_data["additionalneeds"],
-            return_json=True
+            additionalneeds=booking_data["additionalneeds"]
         )
 
         # Verify that the booking was created successfully

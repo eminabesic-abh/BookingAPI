@@ -1,4 +1,3 @@
-
 """
 APIUtils class
 
@@ -10,6 +9,7 @@ creating, updating, partially updating and deleting bookings.
 Each method prepares the required URL, headers and request body,
 then delegates the HTTP request to RequestUtils.
 """
+from typing import Protocol
 
 from utils.request_utils import RequestUtils
 from config.config import BASE_URL
@@ -50,7 +50,7 @@ class APIUtils:
         return headers
 
     # Get all booking IDs
-    def get_booking_ids(self, return_json=False, **kwargs):
+    def get_booking_ids(self, return_json=True, **kwargs):
         """
         Retrieve the IDs of all existing bookings.
 
@@ -92,7 +92,7 @@ class APIUtils:
             **kwargs
         )
     # Get a specific booking by ID
-    def get_booking(self, booking_id, return_json=False, **kwargs):
+    def get_booking(self, booking_id, return_json=True, **kwargs):
         """
         Retrieve a specific booking by its ID.
 
@@ -117,7 +117,7 @@ class APIUtils:
     # Create a new booking
     def create_booking(self, firstname, lastname, totalprice,
                        depositpaid, bookingdates,
-                       return_json=False, **kwargs):
+                       return_json=True, **kwargs):
         """
         Create a new booking with the provided information.
 
@@ -158,7 +158,7 @@ class APIUtils:
     # Update an existing booking
     def update_booking(self, booking_id, token, firstname, lastname,
                        totalprice, depositpaid, bookingdates,
-                       return_json=False, **kwargs):
+                       return_json=True, **kwargs):
         """
         Completely update an existing booking.
 
@@ -200,7 +200,7 @@ class APIUtils:
 
     # Partially update an existing booking
     def partial_update_booking(self, booking_id, token,
-                               return_json=False, **kwargs):
+                               return_json=True, **kwargs):
         """
         Partially update an existing booking.
 

@@ -1,19 +1,25 @@
+"""
+
+Base module
+
+This module contains the Base class with common functionality
+shared across test classes, including initialization of API
+objects and generation of dynamic booking test data.
+"""
+
+
 from faker import Faker
 from auth.authentication import Authenticator
 from utils.api_utils import APIUtils
 
-"""
-Base class
-
-This class contains common functionality shared across test classes.
-It initializes authentication and API objects and generates dynamic
-booking test data using Faker.
-"""
-
 
 class Base:
+    """
+    Provide common functionality for API test classes.
 
-    # Initialize shared objects before each test
+    Initializes shared objects and generates dynamic booking test data.
+    """
+
     def setup_method(self):
         """
         Initialize shared objects before each test.
@@ -31,7 +37,6 @@ class Base:
 
         self.token = self.authenticator.get_token()
 
-    # Generate random booking dates
     def generate_bookingdates(self):
         """
         Generate random check-in and check-out dates for a booking.
@@ -59,7 +64,6 @@ class Base:
             "checkout": checkout.isoformat()
         }
 
-    # Generate complete booking data
     def generate_booking_data(self):
         """
         Generate complete booking data with random values using Faker.

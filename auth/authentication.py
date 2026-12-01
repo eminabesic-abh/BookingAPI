@@ -1,30 +1,29 @@
 """
-Authenticator class
+Authenticator module
 
-This class is responsible for authentication with the Restful Booker API.
-It sends login credentials to the authentication endpoint and retrieves
-an authentication token.
-
+This module contains the Authenticator class responsible for
+authentication with the Restful Booker API.
 The generated token is later used for authorized API operations such as
 PUT, PATCH and DELETE.
 """
 
-from utils.request_utils import RequestUtils
 from config.config import BASE_URL, AUTH_USERNAME, AUTH_PASSWORD
+from utils.request_utils import RequestUtils
 
 
 class Authenticator:
+    """
+    Handle authentication with the Restful Booker API.
 
-    # Initialize RequestUtils to handle HTTP requests
-    # Initialize RequestUtils to handle HTTP requests
+    Retrieves an authentication token used for authorized API operations.
+    """
+
     def __init__(self):
         """
         Initialize the RequestUtils instance used for HTTP communication.
         """
         self.request_utils = RequestUtils()
 
-    # Send login credentials and retrieve the authentication token
-    # Send login credentials and retrieve the authentication token
     def get_token(self):
         """
         Authenticate with the Restful Booker API and retrieve an authentication token.
