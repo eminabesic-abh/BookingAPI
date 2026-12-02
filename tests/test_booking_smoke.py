@@ -5,6 +5,7 @@ These tests verify that the main API functionalities are available.
 """
 
 from base.base import Base
+import pytest
 
 
 class TestBookingSmoke(Base):
@@ -40,6 +41,7 @@ class TestBookingSmoke(Base):
         assert isinstance(token, str) and token, \
             "Authentication token was not generated successfully."
 
+    @pytest.mark.regression
     def test_create_booking(self):
         """
         Verify that a new booking can be created successfully.

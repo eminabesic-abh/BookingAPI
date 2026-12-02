@@ -8,6 +8,8 @@ and returns the expected booking data.
 
 
 from base.base import Base
+import pytest
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 class TestBookingPositive(Base):
@@ -32,12 +34,17 @@ class TestBookingPositive(Base):
         # Extract the booking ID
         booking_id = create_response["bookingid"]
 
-        # Retrieve the created booking
-        response = self.api.get_booking(booking_id)
+        try:
+          # Retrieve the created booking
+          response = self.api.get_booking(booking_id)
 
-        # Verify that the retrieved data matches the created data
-        assert response == booking_data
+          # Verify that the retrieved data matches the created data
+          assert response == booking_data
+        finally:
+         # Delete the created booking
+         self.api.delete_booking(booking_id, self.token)
 
+    @pytest.mark.regression
     def test_update_and_partial_update_booking(self):
         """
         Verify that a booking can be completely updated using PUT
@@ -55,44 +62,192 @@ class TestBookingPositive(Base):
 
         booking_id = create_response["bookingid"]
 
-        # Generate new data for complete booking update
-        updated_data = self.generate_booking_data()
+        try:
+          # Generate new data for complete booking update
+          updated_data = self.generate_booking_data()
 
-        # Completely update the booking using PUT
-        put_response = self.api.update_booking(
+          # Completely update the booking using PUT
+          put_response = self.api.update_booking(
             booking_id,
             self.token,
             **updated_data,
             return_json=True
-        )
+          )
 
-        # Verify that PUT updated all booking fields
-        assert put_response == updated_data
+          # Verify that PUT updated all booking fields
+          assert put_response == updated_data
 
-        # Prepare data for partial update
-        patch_data = {
+          # Prepare data for partial update
+          patch_data = {
             "firstname": self.fake.first_name(),
             "totalprice": self.fake.random_int(min=100, max=2000)
-        }
+          }
 
-        # Partially update the booking using PATCH
-        self.api.partial_update_booking(
+          # Partially update the booking using PATCH
+          self.api.partial_update_booking(
             booking_id,
             self.token,
             **patch_data,
             return_json=True
-        )
+          )
 
-        # Retrieve the booking after PATCH
-        final_response = self.api.get_booking(booking_id)
+          # Retrieve the booking after PATCH
+          final_response = self.api.get_booking(booking_id)
 
-        # Prepare expected booking data after partial update
-        expected_data = updated_data.copy()
-        expected_data.update(patch_data)
+          # Prepare expected booking data after partial update
+          expected_data = updated_data.copy()
+          expected_data.update(patch_data)
 
-        # Verify that updated fields have new values
-        assert final_response["firstname"] == patch_data["firstname"]
-        assert final_response["totalprice"] == patch_data["totalprice"]
+          # Verify that updated fields have new values
+          assert final_response["firstname"] == patch_data["firstname"]
+          assert final_response["totalprice"] == patch_data["totalprice"]
 
-        # Verify that all other fields remain unchanged
-        assert final_response == expected_data
+          # Verify that all other fields remain unchanged
+          assert final_response == expected_data
+        finally:
+            # Delete the created booking
+            self.api.delete_booking(booking_id, self.token)
+
+    @pytest.mark.regression
+    @pytest.mark.parametrize(
+        "filter_type",
+        ["firstname", "lastname", "both"]
+    )
+    def test_booking_filter(self, filter_type):
+        """
+        Verify that bookings can be filtered by firstname, lastname and
+        combination of those 2 filters.
+        """
+
+        # Generate booking data
+        booking_data = self.generate_booking_data()
+        created_booking_ids = []
+
+        try:
+            # Create a booking
+            response = self.api.create_booking(**booking_data)
+            booking_id = response["bookingid"]
+            created_booking_ids.append(booking_id)
+
+            # Prepare filter parameters based on the test scenario
+            if filter_type == "firstname":
+                filter_params = {
+                    "firstname": booking_data["firstname"]
+                }
+
+            elif filter_type == "lastname":
+                filter_params = {
+                    "lastname": booking_data["lastname"]
+                }
+
+            else:
+                filter_params = {
+                    "firstname": booking_data["firstname"],
+                    "lastname": booking_data["lastname"]
+                }
+
+            # Filter bookings
+            response = self.api.get_booking_ids(
+                params=filter_params
+            )
+
+            actual_booking_ids = {
+                booking["bookingid"] for booking in response
+            }
+
+            # Verify that the booking was found
+            assert booking_id in actual_booking_ids, (
+                f"Booking {booking_id} was not found when filtering by "
+                f"{filter_type}."
+            )
+
+        finally:
+            # Clean up created booking
+            for booking_id in created_booking_ids:
+                self.api.delete_booking(booking_id, self.token)
+
+    @pytest.mark.regression
+    @pytest.mark.parametrize("depositpaid", [True, False])
+    def test_booking_without_optional_fields(self, depositpaid):
+        """
+        Verify that a booking can be created without optional fields
+        using both possible depositpaid values.
+        """
+
+        # Generate booking data and remove the optional field
+        booking_data = self.generate_booking_data()
+        booking_data.pop("additionalneeds")
+
+        # Set the depositpaid value for this test execution
+        booking_data["depositpaid"] = depositpaid
+
+        created_booking_ids  = []
+
+        try:
+            # Create a booking without optional fields
+            response = self.api.create_booking(**booking_data)
+            booking_id = response["bookingid"]
+            created_booking_ids.append(booking_id)
+
+            # Verify that the booking was created with expected data
+            assert response["booking"] == booking_data
+
+        finally:
+            # Clean up created booking
+            for booking_id in created_booking_ids:
+                self.api.delete_booking(booking_id, self.token)
+
+    @pytest.mark.regression
+    def test_create_multiple_bookings_with_same_name(self):
+        """
+        Verify that multiple bookings can be created with the same
+        firstname and lastname but have unique booking IDs.
+        """
+
+        # Generate data for both bookings
+        first_booking_data = self.generate_booking_data()
+        second_booking_data = self.generate_booking_data()
+
+        # Use the same firstname and lastname for both bookings
+        second_booking_data.update({
+            "firstname": first_booking_data["firstname"],
+            "lastname": first_booking_data["lastname"]
+        })
+
+        created_booking_ids = []
+
+        try:
+            # Create the first booking
+            first_response = self.api.create_booking(
+                **first_booking_data
+            )
+            first_booking_id = first_response["bookingid"]
+            created_booking_ids.append(first_booking_id)
+
+            # Create the second booking
+            second_response = self.api.create_booking(
+                **second_booking_data
+            )
+            second_booking_id = second_response["bookingid"]
+            created_booking_ids.append(second_booking_id)
+
+            # Verify that both bookings received IDs
+            assert first_booking_id is not None
+            assert second_booking_id is not None
+
+            # Verify that booking IDs are unique
+            assert first_booking_id != second_booking_id
+
+            # Retrieve both bookings
+            first_booking = self.api.get_booking(first_booking_id)
+            second_booking = self.api.get_booking(second_booking_id)
+
+            # Verify that both bookings were saved correctly
+            assert first_booking == first_booking_data
+            assert second_booking == second_booking_data
+
+        finally:
+            # Clean up created bookings
+            for booking_id in created_booking_ids:
+                self.api.delete_booking(booking_id, self.token)
+
