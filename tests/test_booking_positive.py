@@ -251,3 +251,66 @@ class TestBookingPositive(Base):
             for booking_id in created_booking_ids:
                 self.api.delete_booking(booking_id, self.token)
 
+
+    def test_delete_booking(self):
+        """
+        Verify that an existing booking can be successfully deleted.
+        """
+
+        # Generate booking data
+        booking_data = self.generate_booking_data()
+
+        # Create a booking
+        response = self.api.create_booking(**booking_data)
+        booking_id = response["bookingid"]
+
+        try:
+            # Delete the booking
+            delete_response = self.api.delete_booking(
+                booking_id,
+                self.token,
+                return_json=False
+            )
+
+            # Verify successful deletion
+            assert delete_response.status_code == 201, (
+                f"Expected status code 201, but received "
+                f"{delete_response.status_code}."
+            )
+
+            # Verify that deleted booking no longer exists
+            get_response = self.api.get_booking(
+                booking_id,
+                return_json=False
+            )
+
+            assert get_response.status_code == 404, (
+                "Booking still exists after deletion."
+            )
+
+        finally:
+            # Cleanup: delete booking if it still exists
+            self.api.delete_booking(
+                booking_id,
+                self.token,
+                return_json=False
+            )
+
+    def test_get_all_booking_ids(self):
+        """
+        Verify that API successfully returns all booking IDs.
+        """
+
+        # Get all booking IDs
+        response = self.api.get_booking_ids()
+
+        # Verify that response is a list
+        assert isinstance(response, list), (
+            "Expected a list of booking IDs."
+        )
+
+        # Verify that each item contains a booking ID
+        for booking in response:
+            assert "bookingid" in booking, (
+                "Booking ID is missing from the response."
+            )
