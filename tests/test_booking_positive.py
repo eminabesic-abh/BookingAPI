@@ -9,7 +9,6 @@ and returns the expected booking data.
 
 from base.base import Base
 import pytest
-from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 class TestBookingPositive(Base):
@@ -35,14 +34,41 @@ class TestBookingPositive(Base):
         booking_id = create_response["bookingid"]
 
         try:
-          # Retrieve the created booking
-          response = self.api.get_booking(booking_id)
+            # Retrieve the created booking
+            response = self.api.get_booking(booking_id)
 
-          # Verify that the retrieved data matches the created data
-          assert response == booking_data
+            # Verify that the retrieved data matches the created data
+            assert response == booking_data
         finally:
-         # Delete the created booking
-         self.api.delete_booking(booking_id, self.token)
+            # Delete the created booking
+            self.api.delete_booking(booking_id, self.token)
+
+    def test_get_all_booking_ids(self):
+        """
+        Verify that the API returns all booking IDs.
+
+        Checks that the returned list is not empty and that
+        all booking IDs are integers.
+        """
+        booking_ids = self.get_all_booking_ids()
+
+        assert booking_ids, "API did not return any booking IDs."
+
+        assert all(isinstance(booking_id, int) for booking_id in booking_ids), (
+            "All booking IDs should be integers."
+        )
+
+    def test_booking_ids_are_unique(self):
+        """
+        Verify that all booking IDs returned by the API are unique.
+
+        Checks that the list does not contain duplicate booking IDs.
+        """
+        booking_ids = self.get_all_booking_ids()
+
+        assert len(booking_ids) == len(set(booking_ids)), (
+            "Duplicate booking IDs were found."
+        )
 
     @pytest.mark.regression
     def test_update_and_partial_update_booking(self):
@@ -296,21 +322,3 @@ class TestBookingPositive(Base):
                 return_json=False
             )
 
-    def test_get_all_booking_ids(self):
-        """
-        Verify that API successfully returns all booking IDs.
-        """
-
-        # Get all booking IDs
-        response = self.api.get_booking_ids()
-
-        # Verify that response is a list
-        assert isinstance(response, list), (
-            "Expected a list of booking IDs."
-        )
-
-        # Verify that each item contains a booking ID
-        for booking in response:
-            assert "bookingid" in booking, (
-                "Booking ID is missing from the response."
-            )
