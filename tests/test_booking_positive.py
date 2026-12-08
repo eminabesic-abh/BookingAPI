@@ -46,11 +46,11 @@ class TestBookingPositive(Base):
     def test_get_all_booking_ids(self):
         """
         Verify that the API returns all booking IDs.
-
         Checks that the returned list is not empty and that
         all booking IDs are integers.
         """
-        booking_ids = self.get_all_booking_ids()
+        booking_ids = self.api.get_booking_ids()
+        booking_ids = [booking["bookingid"] for booking in booking_ids]
 
         assert booking_ids, "API did not return any booking IDs."
 
@@ -64,7 +64,8 @@ class TestBookingPositive(Base):
 
         Checks that the list does not contain duplicate booking IDs.
         """
-        booking_ids = self.get_all_booking_ids()
+        booking_ids = self.api.get_booking_ids()
+        booking_ids = [booking["bookingid"] for booking in booking_ids]
 
         assert len(booking_ids) == len(set(booking_ids)), (
             "Duplicate booking IDs were found."
@@ -290,35 +291,27 @@ class TestBookingPositive(Base):
         response = self.api.create_booking(**booking_data)
         booking_id = response["bookingid"]
 
-        try:
-            # Delete the booking
-            delete_response = self.api.delete_booking(
-                booking_id,
-                self.token,
-                return_json=False
-            )
+        # Delete the booking
+        delete_response = self.api.delete_booking(
+            booking_id,
+            self.token,
+            return_json=False
+        )
 
-            # Verify successful deletion
-            assert delete_response.status_code == 201, (
-                f"Expected status code 201, but received "
-                f"{delete_response.status_code}."
-            )
+        # Verify successful deletion
+        assert delete_response.status_code == 201, (
+            f"Expected status code 201, but received "
+            f"{delete_response.status_code}."
+        )
 
-            # Verify that deleted booking no longer exists
-            get_response = self.api.get_booking(
-                booking_id,
-                return_json=False
-            )
+        # Verify that deleted booking no longer exists
+        get_response = self.api.get_booking(
+            booking_id,
+            return_json=False
+        )
 
-            assert get_response.status_code == 404, (
-                "Booking still exists after deletion."
-            )
+        assert get_response.status_code == 404, (
+            "Booking still exists after deletion."
+        )
 
-        finally:
-            # Cleanup: delete booking if it still exists
-            self.api.delete_booking(
-                booking_id,
-                self.token,
-                return_json=False
-            )
 

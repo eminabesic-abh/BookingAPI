@@ -86,13 +86,3 @@ class Base:
                 elements=["Breakfast", "Lunch", "Dinner", "None"]
             )
         }
-
-    def get_all_booking_ids(self):
-        """
-        Retrieve all booking IDs from the API.
-
-        Returns:
-            list: A list containing all booking IDs.
-        """
-        booking_ids = self.api.get_booking_ids()
-        return [booking["bookingid"] for booking in booking_ids]

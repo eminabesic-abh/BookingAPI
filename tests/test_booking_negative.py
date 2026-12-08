@@ -9,7 +9,6 @@ and returns the expected error responses.
 import pytest
 from base.base import Base
 from datetime import datetime, timedelta
-from config.config import BASE_URL
 
 @pytest.mark.regression
 class TestBookingNegative(Base):
@@ -28,7 +27,8 @@ class TestBookingNegative(Base):
         """
 
         # Retrieve all existing booking IDs
-        booking_ids = self.get_all_booking_ids()
+        booking_ids = self.api.get_booking_ids()
+        booking_ids = [booking["bookingid"] for booking in booking_ids]
 
         # Generate a non-existing booking ID
         booking_id = max(booking_ids) + 1000
@@ -75,10 +75,8 @@ class TestBookingNegative(Base):
         booking_data.pop(missing_field)
 
         # Send POST request with incomplete booking data
-        response = self.api.request_utils.post(
-            f"{BASE_URL}/booking",
-            json=booking_data,
-            headers=self.api.create_headers(),
+        response = self.api.create_booking(
+            **booking_data,
             return_json=False
         )
 
@@ -107,10 +105,8 @@ class TestBookingNegative(Base):
         booking_data["bookingdates"]["checkout"] = checkout_date.strftime("%Y-%m-%d")
 
         # Send POST request with invalid booking dates
-        response = self.api.request_utils.post(
-            f"{BASE_URL}/booking",
-            json=booking_data,
-            headers=self.api.create_headers(),
+        response = self.api.create_booking(
+            **booking_data,
             return_json=False
         )
 
@@ -132,10 +128,8 @@ class TestBookingNegative(Base):
         booking_data["totalprice"] = -100
 
         # Send POST request with invalid total price (negative value)
-        response = self.api.request_utils.post(
-            f"{BASE_URL}/booking",
-            json=booking_data,
-            headers=self.api.create_headers(),
+        response = self.api.create_booking(
+            **booking_data,
             return_json=False
         )
 
@@ -154,19 +148,22 @@ class TestBookingNegative(Base):
 
         booking_id = booking["bookingid"]
 
-        # Attempt to update booking without an authentication token
-        response = self.api.update_booking(
-            booking_id,
-            None,
-            **booking_data,
-            return_json=False
-        )
+        try:
+          # Attempt to update booking without an authentication token
+          response = self.api.update_booking(
+             booking_id,
+             None,
+             **booking_data,
+             return_json=False
+          )
 
-        # Verify that API rejects the unauthorized request
-        assert response.status_code == 403, (
+          # Verify that API rejects the unauthorized request
+          assert response.status_code == 403, (
             f"Expected status code 403 without authentication, "
             f"but received {response.status_code}."
-        )
+          )
+        finally:
+            self.api.delete_booking(booking_id, self.token)
 
     def test_delete_booking_without_authentication(self):
         """
@@ -178,15 +175,18 @@ class TestBookingNegative(Base):
 
         booking_id = booking["bookingid"]
 
-        # Attempt to delete booking without an authentication token
-        response = self.api.delete_booking(
+        try:
+          # Attempt to delete booking without an authentication token
+          response = self.api.delete_booking(
             booking_id,
             None,
             return_json=False
-        )
+          )
 
-        # Verify that API rejects the unauthorized request
-        assert response.status_code == 403, (
+          # Verify that API rejects the unauthorized request
+          assert response.status_code == 403, (
             f"Expected status code 403 without authentication, "
             f"but received {response.status_code}."
-        )
+          )
+        finally:
+            self.api.delete_booking(booking_id, self.token)

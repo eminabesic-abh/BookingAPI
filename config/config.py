@@ -1,8 +1,8 @@
 
 """
-Configuration file
+Configuration module.
 
-This file contains central configuration values
+Loads central configuration values from the .env file
 used across the API automation project.
 """
 
@@ -21,7 +21,7 @@ AUTH_PASSWORD = os.getenv("AUTH_PASSWORD")
 # Validate required configuration values
 if not BASE_URL:
     raise ValueError(
-        "BASE_URL not found. Check config/config.py."
+        "BASE_URL not found. Create config/.env with BASE_URL."
     )
 
 if not AUTH_USERNAME:
