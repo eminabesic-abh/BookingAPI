@@ -2,3 +2,4 @@
 Faker==40.63.0
 pytest==9.2.0
 requests==2.34.2
+python-dotenv

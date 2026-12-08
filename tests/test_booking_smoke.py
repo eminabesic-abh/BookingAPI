@@ -56,7 +56,6 @@ class TestBookingSmoke(Base):
         booking_data = self.generate_booking_data()
 
         # Create a new booking
-        # note: I used this way and different way of sending data in positive tests
         response = self.api.create_booking(
             firstname=booking_data["firstname"],
             lastname=booking_data["lastname"],

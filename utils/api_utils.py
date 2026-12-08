@@ -9,7 +9,6 @@ creating, updating, partially updating and deleting bookings.
 Each method prepares the required URL, headers and request body,
 then delegates the HTTP request to RequestUtils.
 """
-from typing import Protocol
 
 from utils.request_utils import RequestUtils
 from config.config import BASE_URL
@@ -115,8 +114,8 @@ class APIUtils:
         )
 
     # Create a new booking
-    def create_booking(self, firstname, lastname, totalprice,
-                       depositpaid, bookingdates,
+    def create_booking(self, firstname=None, lastname=None, totalprice=None,
+                       depositpaid=None, bookingdates=None,
                        return_json=True, **kwargs):
         """
         Create a new booking with the provided information.
