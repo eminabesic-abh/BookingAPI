@@ -1,9 +1,6 @@
 
 """
-Negative API tests for the Restful Booker API.
-
-These tests verify that the API handles invalid requests
-and returns the expected error responses.
+Verify negative scenarios for the Booking API.
 """
 
 import pytest
@@ -86,7 +83,7 @@ class TestBookingNegative(Base):
             f"but received {response.status_code}."
         )
 
-    @pytest.mark.xfail(reason="API accepts checkin date to be greater than checkout date.")
+    @pytest.mark.xfail(reason="API accepts checkin date to be greater than checkout date.", strict=True)
     def test_create_booking_with_invalid_dates(self):
         """
         Verify that API rejects booking creation when checkout date
@@ -115,7 +112,7 @@ class TestBookingNegative(Base):
             "API accepted a booking with checkout date earlier than check-in date."
         )
 
-    @pytest.mark.xfail(reason="API accepts negative totalprice")
+    @pytest.mark.xfail(reason="API accepts negative totalprice", strict=True)
     def test_create_booking_with_invalid_totalprice(self):
         """
         Verify that API rejects booking creation when totalprice
@@ -190,3 +187,5 @@ class TestBookingNegative(Base):
           )
         finally:
             self.api.delete_booking(booking_id, self.token)
+
+

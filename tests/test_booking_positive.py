@@ -9,6 +9,7 @@ and returns the expected booking data.
 
 from base.base import Base
 import pytest
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 
 class TestBookingPositive(Base):
@@ -314,4 +315,56 @@ class TestBookingPositive(Base):
             "Booking still exists after deletion."
         )
 
+    @pytest.mark.regression
+    def test_create_multiple_bookings_in_parallel(self):
+        """
+        Verify that multiple bookings can be created simultaneously
+        and receive unique booking IDs.
+        Documentation: https://www.zetcode.com/python/concurrent-http-requests
+        https://docs.python.org/3/library/concurrent.futures#interpreterpoolexecutor
+        """
 
+        # Generate data for both bookings
+        first_booking_data = self.generate_booking_data()
+        second_booking_data = self.generate_booking_data()
+
+        created_bookings = []
+
+        try:
+            # Create both bookings simultaneously
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                futures = {
+                    executor.submit(
+                        self.api.create_booking,
+                        **first_booking_data
+                    ): first_booking_data,
+                    executor.submit(
+                        self.api.create_booking,
+                        **second_booking_data
+                    ): second_booking_data
+                }
+
+                # Process responses as soon as requests are completed
+                for future in as_completed(futures):
+                    response = future.result()
+                    booking_id = response["bookingid"]
+                    expected_data = futures[future]
+
+                    created_bookings.append(booking_id)
+
+                    # Verify that the booking was created correctly
+                    actual_data = self.api.get_booking(booking_id)
+
+                    assert actual_data == expected_data, (
+                        f"Booking {booking_id} does not match expected data."
+                    )
+
+            # Verify that both bookings received unique IDs
+            assert len(set(created_bookings)) == 2, (
+                f"Expected two unique booking IDs, received: {created_bookings}"
+            )
+
+        finally:
+            # Clean up created bookings
+            for booking_id in created_bookings:
+                self.api.delete_booking(booking_id, self.token)
