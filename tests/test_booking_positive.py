@@ -17,6 +17,7 @@ class TestBookingPositive(Base):
     Verify positive scenarios for the Booking API.
     """
 
+    @pytest.mark.regression
     def test_get_booking(self):
         """
         Verify that a newly created booking can be retrieved successfully.
@@ -44,6 +45,7 @@ class TestBookingPositive(Base):
             # Delete the created booking
             self.api.delete_booking(booking_id, self.token)
 
+    @pytest.mark.regression
     def test_get_all_booking_ids(self):
         """
         Verify that the API returns all booking IDs.
@@ -59,6 +61,7 @@ class TestBookingPositive(Base):
             "All booking IDs should be integers."
         )
 
+    @pytest.mark.regression
     def test_booking_ids_are_unique(self):
         """
         Verify that all booking IDs returned by the API are unique.
@@ -279,7 +282,7 @@ class TestBookingPositive(Base):
             for booking_id in created_booking_ids:
                 self.api.delete_booking(booking_id, self.token)
 
-
+    @pytest.mark.regression
     def test_delete_booking(self):
         """
         Verify that an existing booking can be successfully deleted.
@@ -320,8 +323,6 @@ class TestBookingPositive(Base):
         """
         Verify that multiple bookings can be created simultaneously
         and receive unique booking IDs.
-        Documentation: https://www.zetcode.com/python/concurrent-http-requests
-        https://docs.python.org/3/library/concurrent.futures#interpreterpoolexecutor
         """
 
         # Generate data for both bookings
